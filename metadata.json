@@ -1,0 +1,6 @@
+{
+  "name": "ZapBotão — Automação WhatsApp com Botões Clicáveis",
+  "description": "Plataforma para conectar seu WhatsApp e enviar respostas automáticas com botões clicáveis nativos, botão de link e menus de lista.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
