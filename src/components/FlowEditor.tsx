@@ -173,7 +173,6 @@ export function FlowEditor({
   function handleAddButton() {
     if (!activeStep) return;
     const current = activeStep.buttons ?? [];
-    if (current.length >= 3) return;
     patchStep(activeStep.id, {
       buttons: [...current, { id: `btn_${Date.now()}`, title: `Opção ${current.length + 1}` }],
     });
@@ -622,13 +621,13 @@ export function FlowEditor({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-semibold text-slate-800">
-                    Botões clicáveis de resposta ({activeStep.buttons?.length ?? 0}/3)
+                    Opções de resposta ({activeStep.buttons?.length ?? 0})
                   </h4>
                   <p className="text-[11px] text-slate-500">
-                    O WhatsApp exibe até 3 botões com seta curva (↩). Cada botão pode disparar outra mensagem.
+                    Adicione quantas opções precisar. Quando o WhatsApp não aceitar botões extras, o robô envia as opções numeradas automaticamente.
                   </p>
                 </div>
-                {(activeStep.buttons?.length ?? 0) < 3 && (
+                {true && (
                   <button
                     type="button"
                     onClick={handleAddButton}
@@ -649,7 +648,6 @@ export function FlowEditor({
                     <div className="md:col-span-6 relative">
                       <input
                         type="text"
-                        maxLength={25}
                         value={btn.title}
                         onChange={(e) => handleUpdateButton(idx, { title: e.target.value })}
                         aria-label={`Texto do botão ${idx + 1}`}
@@ -658,10 +656,10 @@ export function FlowEditor({
                       />
                       <span
                         className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono tabular-nums ${
-                          btn.title.length > 20 ? 'text-amber-600' : 'text-slate-400'
+                          'text-slate-400'
                         }`}
                       >
-                        {btn.title.length}/20
+                        {btn.title.length}
                       </span>
                     </div>
 
