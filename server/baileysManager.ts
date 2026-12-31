@@ -895,6 +895,19 @@ class BaileysManager {
     // Use Baileys 7.3.0's built-in interactive/list sendMessage pipeline (adds <biz> node, messageVersion: 1, and per-device patch automatically!)
     try {
       if (msg.kind === 'reply_buttons' && msg.buttons?.length) {
+        // WhatsApp native quick replies support up to three short labels.
+        // Use numbered text for larger menus so no configured option is lost.
+        if (msg.buttons.length > 3 || msg.buttons.some((b) => b.title.trim().length > 25)) {
+          const sent = await sock.sendMessage(jid, { text: formatNumberedFallbackText(msg) });
+          recordSent('text_numbered', sent?.key?.id);
+          return {
+            ok: true,
+            modeUsed: 'text_numbered',
+            messageId: sent?.key?.id || undefined,
+            resolvedPhone,
+            adjustedFrom9thDigit,
+          };
+        }
         const sent = await sock.sendMessage(jid, {
           interactive: {
             body: msg.body,
