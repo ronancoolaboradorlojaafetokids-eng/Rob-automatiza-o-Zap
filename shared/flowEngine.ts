@@ -123,6 +123,18 @@ export function buildMetaPayload(
   const cleanTo = normalizePhoneDigits(toPhone) || '5511999999999';
 
   if (step.kind === 'reply_buttons' && step.buttons && step.buttons.length > 0) {
+    // Meta Cloud API supports at most three reply buttons and 20 characters per label.
+    // Preserve every configured option by falling back to numbered text when needed.
+    if (step.buttons.length > 3 || step.buttons.some((btn) => btn.title.trim().length > 20)) {
+      const options = step.buttons.map((btn, index) => `${index + 1}. ${btn.title}`).join('\\n');
+      return {
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to: cleanTo,
+        type: 'text',
+        text: { preview_url: false, body: `${resolvedBody}\\n\\n${options}` },
+      };
+    }
     const interactive: Record<string, unknown> = {
       type: 'button',
       body: { text: resolvedBody },
@@ -555,19 +567,9 @@ export function validateFlow(flow: AutomationFlow): FlowValidationIssue[] {
       if (btns.length === 0) {
         issues.push({ stepId: step.id, field: 'buttons', message: `"${step.name}" precisa ter de 1 a 3 botões.`, severity: 'error' });
       }
-      if (btns.length > 3) {
-        issues.push({ stepId: step.id, field: 'buttons', message: `O WhatsApp aceita no máximo 3 botões de resposta por mensagem.`, severity: 'error' });
-      }
       for (const btn of btns) {
         if (!btn.title.trim()) {
           issues.push({ stepId: step.id, field: 'buttons', message: `Há um botão sem texto em "${step.name}".`, severity: 'error' });
-        } else if (btn.title.trim().length > 20) {
-          issues.push({
-            stepId: step.id,
-            field: 'buttons',
-            message: `O botão "${btn.title}" tem ${btn.title.trim().length} caracteres. Na Cloud API da Meta, o limite é 20 (será ajustado automaticamente no envio).`,
-            severity: 'warning',
-          });
         }
         if (btn.nextStepId && !stepIds.has(btn.nextStepId)) {
           issues.push({ stepId: step.id, field: 'buttons', message: `O destino do botão "${btn.title}" não existe.`, severity: 'error' });
