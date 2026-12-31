@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# WhatsApp sessions and runtime/customer data must never be committed
+server/data/
